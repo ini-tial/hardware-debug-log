@@ -1,0 +1,107 @@
+#include <stdio.h>
+#include<stdlib.h>
+#include <stdint.h>
+
+typedef  struct {
+	float temp;
+	float volt;
+	int hum;
+}a;
+
+int parse_sensor_data(char* buf, a* data ) {
+	if (buf == NULL || data == NULL) {
+		return 0;
+	}
+	char* p = buf;
+	int is_temp = 0, is_hum = 0, is_volt = 0, is_decimal = 0;
+	int in_number = 0;
+	float weight = 0.1f;
+	data->temp = 0;
+	data->hum = 0;
+	data->volt = 0;
+	while (*p != '\0') {
+		if (*p == '#') {
+			break;
+		}
+		if(in_number ==0){
+			if (*p == ':') {
+				in_number = 1;
+				if (is_temp == 0 && is_hum == 0 && is_volt == 0) {
+					is_temp = 1;
+				}
+			}
+			else if(*p==',') {
+				return 0;
+			}
+		}
+		else if (*p == ',') {
+			
+			if (is_temp == 1) {
+				is_temp = 0;
+				is_hum = 1;
+			}
+			else if (is_hum == 1) {
+				is_hum = 0;
+				is_volt = 1;
+			}
+			in_number = 0;
+			is_decimal = 0;
+			weight = 0.1f;
+		}
+		else if (*p == '.') {
+			if (is_decimal == 1)return 0;
+			is_decimal = 1;
+			weight = 0.1f;
+		}
+		else if (*p >= '0' && *p <= '9') {						//下辈子别错了，要单引号，别双引号
+			if (is_temp == 1) {
+				if (is_decimal == 0) {
+					data->temp = data->temp * 10 + (*p - '0');
+				}
+				else {
+					data->temp += weight * (*p - '0');
+					weight *= 0.1f;
+				}
+			}
+			else if (is_hum == 1 ) {
+				data->hum = data->hum * 10 + (*p - '0');
+			}
+			else if (is_volt == 1 ) {
+				if (is_decimal == 0) {
+					data->volt = data->volt * 10 + (*p - '0');
+				}
+				else {
+					data->volt += weight * (*p - '0');
+					weight *= 0.1f;
+				}
+			}
+			else {
+				return 0;
+			}
+		}
+		else {
+			return 0;
+		}
+		*p++;
+	}
+		if (*p == '#') {
+			return 1;
+		}
+		else {
+			return 0;
+		}
+
+}
+
+int main() {
+	system("chcp 65001");
+	char rx_buf[] = "$TEMP:25.5,HUM:60,VOLT:12.6#";
+	a ao = { 0.0f,0,0.0f };
+	if (parse_sensor_data(rx_buf, &ao) == 1) {
+		printf("解析成功");
+		printf("温度:%.1f, 湿度:%d,伏特:%.1f\n",ao.temp,ao.hum, ao.volt);
+	}
+	else {
+		printf("解析失败");
+	}
+}
