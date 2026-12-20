@@ -1,0 +1,15 @@
+#include <stdio.h>
+#include <stdint.h>
+
+int main(void) {
+    uint32_t reg = 0x00000000;
+    reg |= (1u << 5);
+    reg |= (1u);
+    printf("0x%08X\n", reg);   // 预期 0x00000021
+    reg &= ~(1u);
+    printf("0x%08X\n", reg);   // 预期 0x00000020
+    reg ^= (1u << 2);
+    printf("0x%08X\n", reg);   // 预期 0x00000024
+    printf("%u\n", (reg >> 5) & 1u); // 预期 1
+    return 0;
+}
