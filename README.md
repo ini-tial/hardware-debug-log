@@ -27,3 +27,17 @@
 - 根因：字符校验把 `'9'` 写成 `"9"`，拿字符和字符串地址比较，条件恒真，字母 `HUM/VOLT` 参与 `*p - '0'`
 - 验证：`'H'-'0'=24`、`'U'-'0'=37`、`'M'-'0'=29` → `24*10+37=277 → 2799 → 拼接60=279960`
 - 修复：改为单引号 `*p <= '9'`，并补齐互斥 `else if`
+
+## Ring Buffer 满边界与回绕测试
+
+### 目标
+验证容量 64（实际存 63）时的判满、读后释放空间、head 回绕与 FIFO 顺序。
+
+### 关键输出
+```text
+success_count=63
+after fill: head=63 tail=0
+write 64th: 0
+read1: 1, out=0, head=63, tail=1
+write again: 1, head=0, tail=1
+read2: 1, out=1, head=0, tail=2
