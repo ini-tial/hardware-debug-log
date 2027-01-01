@@ -41,3 +41,16 @@ write 64th: 0
 read1: 1, out=0, head=63, tail=1
 write again: 1, head=0, tail=1
 read2: 1, out=1, head=0, tail=2
+
+## Ring Buffer + Parser 逐字节联动
+
+### 联动流程
+字符串 `$TEMP:25.5,HUM:60,VOLT:12.6#` 逐字节写入 RingBuffer：
+- `rb_write` 入环
+- `rb_read` 出环
+- 每读出一个字节喂给 `parser_bytes`
+- 收到 `#` 返回 1，输出解析结果
+
+### 关键输出
+```text
+done: 25.5 60 12.6
